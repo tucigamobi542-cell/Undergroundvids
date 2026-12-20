@@ -164,4 +164,73 @@ def comment(name):
 def serve(name):
     return send_from_directory("uploads", name)
 
+
+@app.route("/settings", methods=["GET","POST"])
+def settings():
+    if "user" not in session:
+        return redirect("/login")
+    current = session["user"]
+    msg = ""
+    if request.method == "POST":
+        c = db()
+        action = request.form.get("action")
+        if action == "username":
+            new_user = request.form.get("new_username","").strip()
+            exists = c.execute("SELECT * FROM users WHERE username=?", (new_user,)).fetchone()
+            if new_user and not exists:
+                c.execute("UPDATE users SET username=? WHERE username=?", (new_user, current))
+                c.execute("UPDATE videos SET username=? WHERE username=?", (new_user, current))
+                c.execute("UPDATE comments SET username=? WHERE username=?", (new_user, current))
+                conn.commit()
+                session["user"] = new_user
+                msg = f"Username changed to @{new_user} ✅"
+                current = new_user
+            else:
+                msg = "That username is taken or empty ❌"
+        if action == "password":
+            old = request.form.get("old_password","")
+            new = request.form.get("new_password","")
+            row = c.execute("SELECT password FROM users WHERE username=?", (current,)).fetchone()
+            ok = False
+            if row:
+                try:
+                    from werkzeug.security import check_password_hash, generate_password_hash
+                    ok = check_password_hash(row[0], old)
+                except:
+                    ok = (row[0] == old)
+            if ok and new:
+                try:
+                    from werkzeug.security import generate_password_hash
+                    new_hash = generate_password_hash(new)
+                except:
+                    new_hash = new
+                c.execute("UPDATE users SET password=? WHERE username=?", (new_hash, current))
+                conn.commit()
+                msg = "Password changed ✅"
+            else:
+                msg = "Wrong old password ❌"
+    return f"""
+    <h2 style="text-align:center;">⚙️ Settings</h2>
+    <div class="box" style="max-width:400px;margin:auto;">
+    <p>Logged in as: <b>@{current}</b></p>
+    <p>{msg}</p>
+    <h3>Change Username</h3>
+    <form method="POST">
+    <input type="hidden" name="action" value="username">
+    New Username: <input name="new_username" required><br><br>
+    <button>Change Username</button>
+    </form>
+    <hr>
+    <h3>Change Password</h3>
+    <form method="POST">
+    <input type="hidden" name="action" value="password">
+    Old Password: <input type="password" name="old_password" required><br><br>
+    New Password: <input type="password" name="new_password" required><br><br>
+    <button>Change Password</button>
+    </form>
+    <br><a href="/">Back Home</a>
+    </div>
+    """
+
+
 app.run(host="0.0.0.0", port=8004)
