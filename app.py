@@ -142,7 +142,7 @@ button{width:100%;padding:14px;background:#ff0000;color:#fff;border:none;border-
     c = db()
     c.execute("INSERT INTO videos VALUES (?,?,?,?,?)", (f.filename, title, session["user"], 0, 0))
     c.commit()
-    return "Uploaded! <a href='/'>Go Back</a>"
+    return "<html><head><meta name=viewport content='width=device-width, initial-scale=1'><style>body{background:#0f0f0f;color:#fff;font-family:Arial;padding:20px;text-align:center}.card{background:#1a1a1a;padding:30px;border-radius:14px;max-width:400px;margin:60px auto}h2{color:#00ff88}a{display:block;margin-top:20px;padding:14px;background:#ff0000;color:#fff;border-radius:10px;text-decoration:none;font-weight:bold}</style></head><body><div class=card><h2>✅ Uploaded!</h2><p>Your video is live.</p><a href='/'>Go Back Home</a></div></body></html>"
 
 @app.route("/like/<name>", methods=["POST"])
 def like(name):
