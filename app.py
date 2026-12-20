@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template_string, send_from_directory, session, redirect
+from flask import Flask, request, render_template_string, send_from_directory, session, redirect, url_for
 import os, sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -92,7 +92,7 @@ def signup():
         ex=c.execute("SELECT * FROM users WHERE username=?", (u,)).fetchone()
         if ex: return "User exists. <a href='/signup'>Try again</a>"
         c.execute("INSERT INTO users (username,password) VALUES (?,?)", (u, generate_password_hash(p)))
-        db().commit()
+        c.commit()
         return redirect(url_for('login'))
     return open("new_signup.html").read()
 
@@ -102,9 +102,9 @@ def login():
         u=request.form["username"]; p=request.form["password"]
         c=db()
         user=c.execute("SELECT * FROM users WHERE username=?", (u,)).fetchone()
-        if user and check_password_hash(user[2], p):
+        if user and check_password_hash(user[-1], p):
             session["user"]=u
-            return redirect(url_for('index'))
+            return redirect(url_for('home'))
         return "Invalid login. <a href='/login'>Try again</a>"
     return open("new_login.html").read()
 
@@ -168,13 +168,13 @@ def settings():
             else:
                 c.execute("UPDATE users SET username=? WHERE username=?", (new, current))
                 c.execute("UPDATE videos SET uploader=? WHERE uploader=?", (new, current))
-                db().commit(); session['user']=new; current=new; msg='Username changed!'
+                c.commit(); session['user']=new; current=new; msg='Username changed!'
         elif action=="password":
             old=request.form["old_password"]; new=request.form["new_password"]
             user=c.execute("SELECT * FROM users WHERE username=?", (current,)).fetchone()
-            if user and check_password_hash(user[2], old):
+            if user and check_password_hash(user[-1], old):
                 c.execute("UPDATE users SET password=? WHERE username=?", (generate_password_hash(new), current))
-                db().commit(); msg='Password changed!'
+                c.commit(); msg='Password changed!'
             else: msg="Wrong old password."
     return open("new_settings.html").read().replace("__CURRENT__", current).replace("__MSG__", msg)
 
@@ -295,4 +295,4 @@ def upload_new():
     """
 
 
-app.run(host="0.0.0.0", port=8004)
+if __name__=="__main__": app.run(host="0.0.0.0", port=8004)
