@@ -234,14 +234,14 @@ def trending():
             videos = c.execute("SELECT * FROM videos ORDER BY rowid DESC LIMIT 20").fetchall()
         except:
             videos = []
-    html = "<h2 style='text-align:center;'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></h2><div style='max-width:600px;margin:auto;'>"
+    html = "<html><head><meta name=viewport content='width=device-width, initial-scale=1'><style>body{background:#0f0f0f;color:#fff;font-family:Arial;padding:15px;margin:0}a{color:#ff4444;text-decoration:none}.box{background:#1a1a1a;padding:15px;border-radius:12px}</style></head><body><h2 style='text-align:center;'>🔥 Trending | <a href=/admin>👑 Admin</a></h2><div style='max-width:600px;margin:auto;'>"
     for v in videos:
         try:
             vid = v[0]; title = v[2] if len(v)>2 else "Video"; user = v[1] if len(v)>1 else ""
         except:
             continue
         html += f"<div class='box'><b>{title}</b><br>by @{user}<br><a href='/watch/{vid}'>▶ Watch</a></div><br>"
-    html += "<a href='/'>Back Home</a></div>"
+    html += "<br><a href=/>Back Home</a></div></body></html>"
     return html
 
 
