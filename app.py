@@ -38,7 +38,7 @@ button { padding: 10px 20px; background: red; color: white; border: none; border
 <button>Search</button> <a href="/">Clear</a>
 </form>
 {% if user %}
-<p>Welcome, {{user}}! <a href="/logout">Logout</a></p>
+<p>Welcome, {{user}}! <a href="/logout">Logout</a> | <a href="/settings">⚙️ Settings</a></p>
 <form method="POST" action="/upload" enctype="multipart/form-data">
 <input type="text" name="title" placeholder="Video Title" required>
 <br><br>
