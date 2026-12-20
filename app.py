@@ -156,96 +156,39 @@ def serve(name):
 
 @app.route("/settings", methods=["GET","POST"])
 def settings():
-    if "user" not in session:
-        return redirect("/login")
-    current = session["user"]
-    msg = ""
-    if request.method == "POST":
-        c = db()
-        action = request.form.get("action")
-        if action == "username":
-            new_user = request.form.get("new_username","").strip()
-            exists = c.execute("SELECT * FROM users WHERE username=?", (new_user,)).fetchone()
-            if new_user and not exists:
-                c.execute("UPDATE users SET username=? WHERE username=?", (new_user, current))
-                c.execute("UPDATE videos SET username=? WHERE username=?", (new_user, current))
-                c.execute("UPDATE comments SET username=? WHERE username=?", (new_user, current))
-                conn.commit()
-                session["user"] = new_user
-                msg = f"Username changed to @{new_user} ✅"
-                current = new_user
+    current=session.get('user')
+    if not current: return redirect(url_for('login'))
+    c=db(); msg=''
+    if request.method=="POST":
+        action=request.form.get("action")
+        if action=="username":
+            new=request.form["new_username"]
+            ex=c.execute("SELECT * FROM users WHERE username=?", (new,)).fetchone()
+            if ex: msg="Username taken."
             else:
-                msg = "That username is taken or empty ❌"
-        if action == "password":
-            old = request.form.get("old_password","")
-            new = request.form.get("new_password","")
-            row = c.execute("SELECT password FROM users WHERE username=?", (current,)).fetchone()
-            ok = False
-            if row:
-                try:
-                    from werkzeug.security import check_password_hash, generate_password_hash
-                    ok = check_password_hash(row[0], old)
-                except:
-                    ok = (row[0] == old)
-            if ok and new:
-                try:
-                    from werkzeug.security import generate_password_hash
-                    new_hash = generate_password_hash(new)
-                except:
-                    new_hash = new
-                c.execute("UPDATE users SET password=? WHERE username=?", (new_hash, current))
-                conn.commit()
-                msg = "Password changed ✅"
-            else:
-                msg = "Wrong old password ❌"
-    return f"""
-    <h2 style="text-align:center;"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></a></h2>
-    <div class="box" style="max-width:400px;margin:auto;">
-    <p>Logged in as: <b>@{current}</b></p>
-    <p>{msg}</p>
-    <h3>Change Username</h3>
-    <form method="POST">
-    <input type="hidden" name="action" value="username">
-    New Username: <input name="new_username" required><br><br>
-    <button>Change Username</button>
-    </form>
-    <hr>
-    <h3>Change Password</h3>
-    <form method="POST">
-    <input type="hidden" name="action" value="password">
-    Old Password: <input type="password" name="old_password" required><br><br>
-    New Password: <input type="password" name="new_password" required><br><br>
-    <button>Change Password</button>
-    </form>
-    <br><a href="/">Back Home</a>
-    </div>
-    """
-
-
+                c.execute("UPDATE users SET username=? WHERE username=?", (new, current))
+                c.execute("UPDATE videos SET uploader=? WHERE uploader=?", (new, current))
+                db().commit(); session['user']=new; current=new; msg='Username changed!'
+        elif action=="password":
+            old=request.form["old_password"]; new=request.form["new_password"]
+            user=c.execute("SELECT * FROM users WHERE username=?", (current,)).fetchone()
+            if user and check_password_hash(user[2], old):
+                c.execute("UPDATE users SET password=? WHERE username=?", (generate_password_hash(new), current))
+                db().commit(); msg='Password changed!'
+            else: msg="Wrong old password."
+    return open("new_settings.html").read().replace("__CURRENT__", current).replace("__MSG__", msg)
 
 @app.route("/profile")
 def profile():
-    if "user" not in session:
-        return redirect("/login")
-    u = session["user"]
-    c = db()
-    try:
-        my_videos = c.execute("SELECT * FROM videos WHERE username=? ORDER BY id DESC", (u,)).fetchall()
-    except:
-        my_videos = []
-    try:
-        count = c.execute("SELECT COUNT(*) FROM videos WHERE username=?", (u,)).fetchone()[0]
-    except:
-        count = len(my_videos)
-    html = f"<h2 style='text-align:center;'>👤 @{u}</h2><div class='box' style='max-width:500px;margin:auto;'><p>Videos: <b>{count}</b></p><a href='/'>Back Home</a><hr><h3>My Videos</h3>"
-    for v in my_videos:
-        try:
-            vid, title = v[0], v[2] if len(v)>2 else "Video"
-        except:
-            continue
-        html += f"<p>🎬 {title} - <a href='/watch/{vid}'>Watch</a></p>"
-    html += "</div>"
-    return html
+    u=session.get('user')
+    if not u: return redirect(url_for('login'))
+    c=db()
+    vids=c.execute("SELECT * FROM videos WHERE uploader=? ORDER BY id DESC", (u,)).fetchall()
+    cards=''
+    for v in vids:
+        cards+=f'<div class="card"><b>{v[1]}</b><p>{v[2]} • {v[5] if len(v)>5 else ""} views</p><a href="/watch/{v[0]}">Watch ▶️</a></div>'
+    if not cards: cards='<div class="empty">No videos yet. Upload your first one!</div>'
+    return open("new_profile.html").read().replace("__USER__", u).replace("__FIRST__", u[0].upper()).replace("__CARDS__", cards)
 
 @app.route("/trending")
 def trending():

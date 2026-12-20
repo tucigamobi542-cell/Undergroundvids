@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings - UNDERGROUND VIDS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#000;position:sticky;top:0}
+.logo{font-weight:900;font-size:22px}.logo span{color:#e11}
+.topbar a{color:#fff;text-decoration:none;font-size:14px}
+.wrap{max-width:420px;margin:0 auto;padding:28px 18px 60px}
+.card{background:#1c1c1c;border-radius:20px;padding:26px 20px}
+.card h1{font-size:24px;margin:0 0 4px}.sub{color:#aaa;font-size:14px;margin:0 0 16px}
+.msg{color:#7CFC00;font-size:14px;margin:0 0 12px}
+h3{font-size:16px;margin:20px 0 8px}
+input{width:100%;padding:13px 16px;margin:6px 0;border-radius:999px;border:1px solid #333;background:#111;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:#e11}
+.btn{width:100%;padding:13px;border:0;border-radius:999px;background:#e11;color:#fff;font-weight:800;font-size:15px;margin:8px 0 4px}
+.back{display:block;text-align:center;margin-top:18px;color:#aaa;font-size:14px}
+</style></head><body>
+<div class="topbar"><div class="logo">UNDERGROUND <span>VIDS</span></div><a href="/">Home</a></div>
+<div class="wrap"><div class="card">
+<h1>⚙️ Settings</h1><p class="sub">Logged in as: <b>@__CURRENT__</b></p>
+<p class="msg">__MSG__</p>
+<h3>Change Username</h3>
+<form method="POST"><input type="hidden" name="action" value="username">
+<input name="new_username" placeholder="New username" required>
+<button class="btn">Change Username</button></form>
+<h3>Change Password</h3>
+<form method="POST"><input type="hidden" name="action" value="password">
+<input type="password" name="old_password" placeholder="Old password" required>
+<input type="password" name="new_password" placeholder="New password" required>
+<button class="btn">Change Password</button></form>
+<a class="back" href="/profile">← Back to Profile</a>
+</div></div></body></html>
