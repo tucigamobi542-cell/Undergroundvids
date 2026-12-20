@@ -183,7 +183,7 @@ def profile():
     u=session.get('user')
     if not u: return redirect(url_for('login'))
     c=db()
-    vids=c.execute("SELECT * FROM videos WHERE uploader=? ORDER BY id DESC", (u,)).fetchall()
+    vids=c.execute("SELECT * FROM videos WHERE uploader=? ORDER BY rowid DESC", (u,)).fetchall()
     cards=''
     for v in vids:
         cards+=f'<div class="card"><b>{v[1]}</b><p>{v[2]} • {v[5] if len(v)>5 else ""} views</p><a href="/watch/{v[0]}">Watch ▶️</a></div>'
@@ -197,7 +197,7 @@ def trending():
         videos = c.execute("SELECT * FROM videos ORDER BY likes DESC, views DESC LIMIT 20").fetchall()
     except:
         try:
-            videos = c.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 20").fetchall()
+            videos = c.execute("SELECT * FROM videos ORDER BY rowid DESC LIMIT 20").fetchall()
         except:
             videos = []
     html = "<h2 style='text-align:center;'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></h2><div style='max-width:600px;margin:auto;'>"
@@ -221,7 +221,7 @@ def admin():
         return "<h2>Access Denied ❌</h2><a href='/'>Back</a>"
     c = db()
     try:
-        videos = c.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 50").fetchall()
+        videos = c.execute("SELECT * FROM videos ORDER BY rowid DESC LIMIT 50").fetchall()
     except:
         videos = []
     try:
@@ -252,7 +252,7 @@ def admin_delete_video(vid):
         return redirect("/")
     c = db()
     try:
-        c.execute("DELETE FROM videos WHERE id=?", (vid,))
+        c.execute("DELETE FROM videos WHERE filename=?", (vid,))
         conn.commit()
     except:
         pass
@@ -267,7 +267,7 @@ def admin_delete_user(name):
     c = db()
     try:
         c.execute("DELETE FROM users WHERE username=?", (name,))
-        c.execute("DELETE FROM videos WHERE username=?", (name,))
+        c.execute("DELETE FROM videos WHERE uploader=?", (name,))
         conn.commit()
     except:
         pass
