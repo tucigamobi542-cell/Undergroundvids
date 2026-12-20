@@ -19,16 +19,14 @@ def db():
 
 HTML = """
 <html><head><style>
-body { background: black; color: white; text-align: center; font-family: sans-serif; }
-h1 { color: red; letter-spacing: 3px; } a { color: red; }
-.box { border: 2px solid red; border-radius: 15px; padding: 15px; margin: 15px; text-align: left; }
-video { width: 100%; border-radius: 10px; }
-input { padding: 10px; width: 80%; border-radius: 8px; }
-button { padding: 10px 20px; background: red; color: white; border: none; border-radius: 8px; margin: 5px; }
-.like-btn { background: white; color: black; }
-.comment { background: #222; padding: 8px 12px; border-radius: 10px; margin: 5px 0; }
-.comment b { color: red; }
-.center { text-align: center; }
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#0a0a0a!important;color:#fff!important;padding-bottom:90px!important}
+h1{font-size:28px!important}
+input{width:100%!important;background:#1a1a1a!important;color:#fff!important;border:1px solid #333!important;border-radius:12px!important;padding:12px!important}
+button{background:#ff0000!important;color:#fff!important;border:none!important;border-radius:20px!important;padding:10px 18px!important;font-weight:bold!important}
+a{color:#fff!important}
+.box{background:#151515!important;border:1px solid #222!important;border-radius:18px!important;padding:16px!important;margin:12px 0!important}
+video{width:100%!important;border-radius:16px!important}
 </style>
 <style>
 body.dark-mode { background:#111 !important; color:#eee !important; }
@@ -99,7 +97,7 @@ hr { border-color:#2a2a2a !important; }
 {% else %}
 <p style="text-align:center;">No videos found for "{{q}}"</p>
 {% endfor %}
-</body></html>
+<div style="position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0;z-index:99;"><a href="/" style="color:#fff;text-decoration:none;font-size:12px;text-align:center;">🏠<br>Home</a><a href="/trending" style="color:#aaa;text-decoration:none;font-size:12px;text-align:center;">🔥<br>Trending</a><a href="/upload" style="color:#ff0000;text-decoration:none;font-size:16px;text-align:center;">➕<br>Upload</a><a href="/profile" style="color:#aaa;text-decoration:none;font-size:12px;text-align:center;">👤<br>Profile</a><a href="/settings" style="color:#aaa;text-decoration:none;font-size:12px;text-align:center;">⚙️<br>Settings</a></div></body></html>
 """
 
 @app.route("/")
