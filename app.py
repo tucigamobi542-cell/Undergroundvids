@@ -29,7 +29,17 @@ button { padding: 10px 20px; background: red; color: white; border: none; border
 .comment { background: #222; padding: 8px 12px; border-radius: 10px; margin: 5px 0; }
 .comment b { color: red; }
 .center { text-align: center; }
-</style></head><body>
+</style>
+<style>
+body.dark-mode { background:#111 !important; color:#eee !important; }
+body.dark-mode .box { background:#222 !important; color:#eee !important; }
+body.dark-mode a { color:#7db4ff !important; }
+</style>
+<script>
+function toggleDark(){ document.body.classList.toggle('dark-mode'); localStorage.setItem('dark', document.body.classList.contains('dark-mode')); }
+window.onload = function(){ if(localStorage.getItem('dark')=='true') document.body.classList.add('dark-mode'); }
+</script>
+</head><body>
 <div class="center">
 <h1>UNDERGROUND VIDS</h1>
 <p>Raw. Real. Underground.</p>
@@ -38,7 +48,7 @@ button { padding: 10px 20px; background: red; color: white; border: none; border
 <button>Search</button> <a href="/">Clear</a>
 </form>
 {% if user %}
-<p>Welcome, {{user}}! <a href="/logout">Logout</a> | <a href="/settings">⚙️ Settings</a></p>
+<p>Welcome, {{user}}! <a href="/logout">Logout</a> | <a href="/settings"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending</a></a></p>
 <form method="POST" action="/upload" enctype="multipart/form-data">
 <input type="text" name="title" placeholder="Video Title" required>
 <br><br>
@@ -210,7 +220,7 @@ def settings():
             else:
                 msg = "Wrong old password ❌"
     return f"""
-    <h2 style="text-align:center;">⚙️ Settings</h2>
+    <h2 style="text-align:center;"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending</a></h2>
     <div class="box" style="max-width:400px;margin:auto;">
     <p>Logged in as: <b>@{current}</b></p>
     <p>{msg}</p>
@@ -231,6 +241,52 @@ def settings():
     <br><a href="/">Back Home</a>
     </div>
     """
+
+
+
+@app.route("/profile")
+def profile():
+    if "user" not in session:
+        return redirect("/login")
+    u = session["user"]
+    c = db()
+    try:
+        my_videos = c.execute("SELECT * FROM videos WHERE username=? ORDER BY id DESC", (u,)).fetchall()
+    except:
+        my_videos = []
+    try:
+        count = c.execute("SELECT COUNT(*) FROM videos WHERE username=?", (u,)).fetchone()[0]
+    except:
+        count = len(my_videos)
+    html = f"<h2 style='text-align:center;'>👤 @{u}</h2><div class='box' style='max-width:500px;margin:auto;'><p>Videos: <b>{count}</b></p><a href='/'>Back Home</a><hr><h3>My Videos</h3>"
+    for v in my_videos:
+        try:
+            vid, title = v[0], v[2] if len(v)>2 else "Video"
+        except:
+            continue
+        html += f"<p>🎬 {title} - <a href='/watch/{vid}'>Watch</a></p>"
+    html += "</div>"
+    return html
+
+@app.route("/trending")
+def trending():
+    c = db()
+    try:
+        videos = c.execute("SELECT * FROM videos ORDER BY likes DESC, views DESC LIMIT 20").fetchall()
+    except:
+        try:
+            videos = c.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 20").fetchall()
+        except:
+            videos = []
+    html = "<h2 style='text-align:center;'>🔥 Trending</h2><div style='max-width:600px;margin:auto;'>"
+    for v in videos:
+        try:
+            vid = v[0]; title = v[2] if len(v)>2 else "Video"; user = v[1] if len(v)>1 else ""
+        except:
+            continue
+        html += f"<div class='box'><b>{title}</b><br>by @{user}<br><a href='/watch/{vid}'>▶ Watch</a></div><br>"
+    html += "<a href='/'>Back Home</a></div>"
+    return html
 
 
 app.run(host="0.0.0.0", port=8004)
