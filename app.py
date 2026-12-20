@@ -113,9 +113,17 @@ def logout():
     session.pop("user", None)
     return redirect("/")
 
-@app.route("/upload", methods=["POST"])
+@app.route("/upload", methods=["GET","POST"])
 def upload():
     if "user" not in session:
+        return "Login first!"
+    if request.method=="GET":
+        return """<h2>Upload Video</h2>
+<form method="POST" enctype="multipart/form-data">
+<input name="title" placeholder="Title" required><br><br>
+<input type="file" name="video" accept="video/*" required><br><br>
+<button type="submit">Upload</button>
+</form><br><a href='/'>Back</a>"""
         return "Login first!"
     f = request.files["video"]
     title = request.form["title"]
