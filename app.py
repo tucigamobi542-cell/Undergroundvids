@@ -186,7 +186,22 @@ def settings():
             else: msg="Wrong old password."
     return open("new_settings.html").read().replace("__CURRENT__", current).replace("__MSG__", msg)
 
+
+@app.route("/delete_video/<filename>")
+def delete_video(filename):
+    u=session.get('user')
+    if not u: return redirect(url_for('login'))
+    c=db()
+    row=c.execute("SELECT * FROM videos WHERE filename=?", (filename,)).fetchone()
+    if row and row[2]==u:
+        c.execute("DELETE FROM videos WHERE filename=? AND uploader=?", (filename,u))
+        c.commit()
+        try: os.remove(os.path.join("videos", filename))
+        except: pass
+    return redirect(url_for('profile'))
+
 @app.route("/profile")
+
 def profile():
     u=session.get('user')
     if not u: return redirect(url_for('login'))
@@ -194,7 +209,7 @@ def profile():
     vids=c.execute("SELECT * FROM videos WHERE uploader=? ORDER BY rowid DESC", (u,)).fetchall()
     cards=''
     for v in vids:
-        cards+=f'<div class="card"><b>{v[1]}</b><p>{v[2]} • {v[5] if len(v)>5 else ""} views</p><a href="/watch/{v[0]}">Watch ▶️</a></div>'
+        cards+=f'<div class="card"><b>{v[1]}</b><p>{v[2]} • {v[5] if len(v)>5 else ""} views</p><a href="/watch/{v[0]}">Watch ▶️ </a> | <a href="/delete_video/{v[0]}">Delete</a></div>'
     if not cards: cards='<div class="empty">No videos yet. Upload your first one!</div>'
     return open("new_profile.html").read().replace("__USER__", u).replace("__FIRST__", u[0].upper()).replace("__CARDS__", cards)
 
