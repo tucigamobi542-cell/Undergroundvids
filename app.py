@@ -49,7 +49,7 @@ a { color:#fff !important; text-decoration:none !important; }
 video { width:100% !important; border-radius:16px !important; background:#000 !important; }
 hr { border-color:#2a2a2a !important; }
 </style>
-</head>
+<style>.bottomnav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:#111!important;border-top:1px solid #222!important;display:flex!important;justify-content:space-around!important;padding:12px 0!important;z-index:99!important}.bottomnav a{color:#aaa!important;text-decoration:none!important;font-size:12px!important;text-align:center!important}.bottomnav a:first-child{color:#fff!important}body{padding-bottom:90px!important}</style></head>
 <body>
 <div class="center">
 <h1>UNDERGROUND VIDS</h1>
@@ -97,7 +97,7 @@ hr { border-color:#2a2a2a !important; }
 {% else %}
 <p>No videos found for "{{q}}"</p>
 {% endfor %}
-<div><a href="/">🏠<br>Home</a><a href="/trending">🔥<br>Trending</a><a href="/upload">➕<br>Upload</a><a href="/profile">👤<br>Profile</a><a href="/settings">⚙️<br>Settings</a></div></body></html>
+<div class="bottomnav"><a href="/">🏠<br>Home</a><a href="/trending">🔥<br>Trending</a><a href="/upload">➕<br>Upload</a><a href="/profile">👤<br>Profile</a><a href="/settings">⚙️<br>Settings</a></div></body></html>
 """
 
 @app.route("/")
