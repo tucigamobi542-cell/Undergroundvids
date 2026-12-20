@@ -86,30 +86,26 @@ def home():
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
-    if request.method == "POST":
-        u = request.form["username"]
-        p = generate_password_hash(request.form["password"])
-        c = db()
-        try:
-            c.execute("INSERT INTO users VALUES (?,?)", (u, p))
-            c.commit()
-        except:
-            return "Username taken! <a href='/signup'>Try again</a>"
-        session["user"] = u
-        return redirect("/")
-    return '<form method="POST"><input name="username" placeholder="Username" required><br><br><input type="password" name="password" placeholder="Password" required><br><br><button>Create Account</button></form>'
+    if request.method=="POST":
+        u=request.form["username"]; p=request.form["password"]
+        c=db()
+        ex=c.execute("SELECT * FROM users WHERE username=?", (u,)).fetchone()
+        if ex: return "User exists. <a href='/signup'>Try again</a>"
+        c.execute("INSERT INTO users (username,password) VALUES (?,?)", (u, generate_password_hash(p)))
+        db().commit()
+        return redirect(url_for('login'))
+    return open("new_signup.html").read()
 
-@app.route("/login", methods=["GET", "POST"])
 def login():
-    if request.method == "POST":
-        u = request.form["username"]
-        c = db()
-        row = c.execute("SELECT password FROM users WHERE username=?", (u,)).fetchone()
-        if row and check_password_hash(row[0], request.form["password"]):
-            session["user"] = u
-            return redirect("/")
-        return "Wrong login! <a href='/login'>Try again</a>"
-    return '<form method="POST"><input name="username" placeholder="Username" required><br><br><input type="password" name="password" placeholder="Password" required><br><br><button>Login</button></form>'
+    if request.method=="POST":
+        u=request.form["username"]; p=request.form["password"]
+        c=db()
+        user=c.execute("SELECT * FROM users WHERE username=?", (u,)).fetchone()
+        if user and check_password_hash(user[2], p):
+            session["user"]=u
+            return redirect(url_for('index'))
+        return "Invalid login. <a href='/login'>Try again</a>"
+    return open("new_login.html").read()
 
 @app.route("/logout")
 def logout():
