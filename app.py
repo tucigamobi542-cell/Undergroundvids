@@ -70,14 +70,14 @@ hr { border-color:#2a2a2a !important; }
 <p><a href="/signup">Create Account</a> | <a href="/login">Login</a></p>
 {% endif %}
 </div>
-<hr><h2 style="text-align:center;">All Videos</h2>
+<hr><h2>All Videos</h2>
 {% for v in videos %}
 <div class="box">
 <h3>{{v[1]}}</h3>
 <p>Uploaded by <b>@{{v[2]}}</b> | {{v[4]}} views | {{v[3]}} likes</p>
 <video controls onplay="fetch('/view/{{v[0]}}')"><source src="/videos/{{v[0]}}"></video>
 <br>
-<form method="POST" action="/like/{{v[0]}}" style="display:inline;">
+<form method="POST" action="/like/{{v[0]}}">
 <button class="like-btn">❤️ Like ({{v[3]}})</button>
 </form>
 <hr>
@@ -87,7 +87,7 @@ hr { border-color:#2a2a2a !important; }
 {% endfor %}
 {% if user %}
 <form method="POST" action="/comment/{{v[0]}}">
-<input type="text" name="text" placeholder="Add a comment..." required style="width:70%;">
+<input type="text" name="text" placeholder="Add a comment..." required>
 <button>Post</button>
 </form>
 {% else %}
@@ -95,9 +95,9 @@ hr { border-color:#2a2a2a !important; }
 {% endif %}
 </div>
 {% else %}
-<p style="text-align:center;">No videos found for "{{q}}"</p>
+<p>No videos found for "{{q}}"</p>
 {% endfor %}
-<div style="position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0;z-index:99;"><a href="/" style="color:#fff;text-decoration:none;font-size:12px;text-align:center;">🏠<br>Home</a><a href="/trending" style="color:#aaa;text-decoration:none;font-size:12px;text-align:center;">🔥<br>Trending</a><a href="/upload" style="color:#ff0000;text-decoration:none;font-size:16px;text-align:center;">➕<br>Upload</a><a href="/profile" style="color:#aaa;text-decoration:none;font-size:12px;text-align:center;">👤<br>Profile</a><a href="/settings" style="color:#aaa;text-decoration:none;font-size:12px;text-align:center;">⚙️<br>Settings</a></div></body></html>
+<div><a href="/">🏠<br>Home</a><a href="/trending">🔥<br>Trending</a><a href="/upload">➕<br>Upload</a><a href="/profile">👤<br>Profile</a><a href="/settings">⚙️<br>Settings</a></div></body></html>
 """
 
 @app.route("/")
