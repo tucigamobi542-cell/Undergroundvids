@@ -96,6 +96,7 @@ def signup():
         return redirect(url_for('login'))
     return open("new_signup.html").read()
 
+@app.route("/login", methods=["GET","POST"])
 def login():
     if request.method=="POST":
         u=request.form["username"]; p=request.form["password"]
