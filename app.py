@@ -39,7 +39,20 @@ body.dark-mode a { color:#7db4ff !important; }
 function toggleDark(){ document.body.classList.toggle('dark-mode'); localStorage.setItem('dark', document.body.classList.contains('dark-mode')); }
 window.onload = function(){ if(localStorage.getItem('dark')=='true') document.body.classList.add('dark-mode'); }
 </script>
-</head><body>
+
+<style>
+* { box-sizing:border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+body { background:#0f0f0f !important; color:#fff !important; margin:0; padding:0 12px 80px 12px !important; }
+h1 { font-size:28px !important; letter-spacing:3px !important; background:linear-gradient(90deg,#ff0000,#ff6600); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin:18px 0 4px 0 !important; }
+input, select { background:#1e1e1e !important; color:#fff !important; border:1px solid #333 !important; border-radius:12px !important; padding:12px !important; width:100% !important; margin:6px 0 !important; }
+button, input[type=submit] { background:#ff0000 !important; color:#fff !important; border:none !important; border-radius:20px !important; padding:10px 20px !important; font-weight:bold !important; cursor:pointer; }
+a { color:#fff !important; text-decoration:none !important; }
+.box { background:#1a1a1a !important; border-radius:16px !important; padding:16px !important; margin:12px 0 !important; border:1px solid #2a2a2a !important; box-shadow:0 4px 15px rgba(0,0,0,0.4) !important; }
+video { width:100% !important; border-radius:16px !important; background:#000 !important; }
+hr { border-color:#2a2a2a !important; }
+</style>
+</head>
+<body>
 <div class="center">
 <h1>UNDERGROUND VIDS</h1>
 <p>Raw. Real. Underground.</p>
