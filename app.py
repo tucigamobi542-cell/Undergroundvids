@@ -17,87 +17,58 @@ def db():
     except: pass
     return c
 
-HTML = """
-<html><head><style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif}
-body{background:#0a0a0a!important;color:#fff!important;padding-bottom:90px!important}
-h1{font-size:28px!important}
-input{width:100%!important;background:#1a1a1a!important;color:#fff!important;border:1px solid #333!important;border-radius:12px!important;padding:12px!important}
-button{background:#ff0000!important;color:#fff!important;border:none!important;border-radius:20px!important;padding:10px 18px!important;font-weight:bold!important}
-a{color:#fff!important}
-.box{background:#151515!important;border:1px solid #222!important;border-radius:18px!important;padding:16px!important;margin:12px 0!important}
-video{width:100%!important;border-radius:16px!important}
-</style>
+HTML = """<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNDERGROUND VIDS</title>
 <style>
-body.dark-mode { background:#111 !important; color:#eee !important; }
-body.dark-mode .box { background:#222 !important; color:#eee !important; }
-body.dark-mode a { color:#7db4ff !important; }
-</style>
-<script>
-function toggleDark(){ document.body.classList.toggle('dark-mode'); localStorage.setItem('dark', document.body.classList.contains('dark-mode')); }
-window.onload = function(){ if(localStorage.getItem('dark')=='true') document.body.classList.add('dark-mode'); }
-</script>
-
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0a0a0a;color:#fff;padding-bottom:90px}
+.topbar{position:sticky;top:0;background:#0a0a0a;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.logo{font-size:20px;font-weight:900;letter-spacing:1px}
+.logo span{color:#ff0000}
+.topbar a{color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.hero{padding:22px 16px 10px}
+.hero h1{font-size:30px;line-height:1.1}
+.hero p{color:#aaa;margin-top:8px;font-size:14px}
+.search{margin:14px 16px;display:flex;gap:8px}
+.search input{flex:1;background:#1a1a1a;border:1px solid #2a2a2a;color:#fff;padding:13px;border-radius:14px}
+.search button{background:#ff0000;color:#fff;border:none;padding:0 18px;border-radius:14px;font-weight:700}
+</style></head><body>
+<div class="topbar"><div class="logo">UNDERGROUND <span>VIDS</span></div><div>{% if user %}<a href="/profile">@{{user}}</a> &nbsp; <a href="/logout">Logout</a>{% else %}<a href="/login">Login</a> &nbsp; <a href="/signup">Sign Up</a>{% endif %}</div></div>
+<div class="hero"><h1>Watch what's<br>underground. 🔥</h1><p>{% if user %}Welcome back, @{{user}}{% else %}Real videos from real people. No filters.{% endif %}</p></div>
+<form class="search" method="GET" action="/"><input type="text" name="q" placeholder="🔍 Search videos..." value="{{q}}"><button>Search</button></form>
 <style>
-* { box-sizing:border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-body { background:#0f0f0f !important; color:#fff !important; margin:0; padding:0 12px 80px 12px !important; }
-h1 { font-size:28px !important; letter-spacing:3px !important; background:linear-gradient(90deg,#ff0000,#ff6600); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin:18px 0 4px 0 !important; }
-input, select { background:#1e1e1e !important; color:#fff !important; border:1px solid #333 !important; border-radius:12px !important; padding:12px !important; width:100% !important; margin:6px 0 !important; }
-button, input[type=submit] { background:#ff0000 !important; color:#fff !important; border:none !important; border-radius:20px !important; padding:10px 20px !important; font-weight:bold !important; cursor:pointer; }
-a { color:#fff !important; text-decoration:none !important; }
-.box { background:#1a1a1a !important; border-radius:16px !important; padding:16px !important; margin:12px 0 !important; border:1px solid #2a2a2a !important; box-shadow:0 4px 15px rgba(0,0,0,0.4) !important; }
-video { width:100% !important; border-radius:16px !important; background:#000 !important; }
-hr { border-color:#2a2a2a !important; }
+.pills{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px}
+.pills a{background:#1a1a1a;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap;border:1px solid #2a2a2a}
+.feed{padding:0 12px}
+.card{background:#151515;border:1px solid #222;border-radius:18px;overflow:hidden;margin-bottom:16px}
+.card video{width:100%;display:block;background:#000;max-height:420px}
+.card-body{padding:14px}
+.meta{color:#999;font-size:13px;margin:6px 0 10px}
+.like-btn{background:#222;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:700}
+.watch-btn{background:#ff0000;color:#fff;text-decoration:none;padding:9px 16px;border-radius:20px;font-weight:700;font-size:14px}
+.comment{background:#1f1f1f;padding:9px 11px;border-radius:12px;margin:6px 0;font-size:14px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
+.bottomnav a{color:#aaa;text-decoration:none;font-size:12px;text-align:center}
 </style>
-<style>.bottomnav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:#111!important;border-top:1px solid #222!important;display:flex!important;justify-content:space-around!important;padding:12px 0!important;z-index:99!important}.bottomnav a{color:#aaa!important;text-decoration:none!important;font-size:12px!important;text-align:center!important}.bottomnav a:first-child{color:#fff!important}body{padding-bottom:90px!important}</style></head>
-<body>
-<div class="center">
-<h1>UNDERGROUND VIDS</h1>
-<p>Raw. Real. Underground.</p>
-<form method="GET" action="/">
-<input type="text" name="q" placeholder="Search videos..." value="{{q}}">
-<button>Search</button> <a href="/">Clear</a>
-</form>
-{% if user %}
-<p>Welcome, {{user}}! <a href="/logout">Logout</a> | <a href="/settings"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></a></a></p>
-<form method="POST" action="/upload" enctype="multipart/form-data">
-<input type="text" name="title" placeholder="Video Title" required>
-<br><br>
-<input type="file" name="video" accept="video/*" required>
-<br><br><button>Upload Video</button>
-</form>
-{% else %}
-<p><a href="/signup">Create Account</a> | <a href="/login">Login</a></p>
-{% endif %}
-</div>
-<hr><h2>All Videos</h2>
+<div class="pills"><a href="/">All</a><a href="/trending">🔥 Trending</a><a href="/profile">👤 Profile</a><a href="/settings">⚙️ Settings</a></div>
+<div class="feed">
+{% if videos %}
 {% for v in videos %}
-<div class="box">
+<div class="card">
+<video controls preload="none" onplay="fetch('/view/{{v[0]}}')"><source src="/videos/{{v[0]}}"></video>
+<div class="card-body">
 <h3>{{v[1]}}</h3>
-<p>Uploaded by <b>@{{v[2]}}</b> | {{v[4]}} views | {{v[3]}} likes</p>
-<video controls onplay="fetch('/view/{{v[0]}}')"><source src="/videos/{{v[0]}}"></video>
-<br>
-<form method="POST" action="/like/{{v[0]}}">
-<button class="like-btn">❤️ Like ({{v[3]}})</button>
-</form>
-<hr>
-<h4>Comments ({{comments[v[0]]|length}})</h4>
-{% for cm in comments[v[0]] %}
-<div class="comment"><b>@{{cm[0]}}:</b> {{cm[1]}}</div>
+<p class="meta">By @{{v[2]}} • {{v[4]}} views • {{v[3]}} likes</p>
+<form method="POST" action="/like/{{v[0]}}" style="display:inline"><button class="like-btn">❤️ Like ({{v[3]}})</button></form>
+<a class="watch-btn" href="/watch/{{v[0]}}">▶ Watch</a>
+<h4 style="margin-top:12px;font-size:14px;">Comments</h4>
+{% for cm in comments[v[0]] %}<div class="comment"><b>@{{cm[0]}}:</b> {{cm[1]}}</div>{% endfor %}
+{% if user %}<form method="POST" action="/comment/{{v[0]}}"><input type="text" name="text" placeholder="Add a comment..." required style="background:#1a1a1a;color:#fff;border:1px solid #333;padding:10px;border-radius:12px;width:70%;margin-top:8px"><button style="background:#fff;color:#000;border:none;padding:10px 14px;border-radius:12px;font-weight:700;">Post</button></form>{% endif %}
+</div></div>
 {% endfor %}
-{% if user %}
-<form method="POST" action="/comment/{{v[0]}}">
-<input type="text" name="text" placeholder="Add a comment..." required>
-<button>Post</button>
-</form>
-{% else %}
-<p><a href="/login">Login to comment</a></p>
-{% endif %}
+{% else %}<p style="text-align:center;color:#999;padding:40px;">No videos found. Be the first to upload!</p>{% endif %}
 </div>
-{% else %}
-<p>No videos found for "{{q}}"</p>
-{% endfor %}
-<div class="bottomnav"><a href="/">🏠<br>Home</a><a href="/trending">🔥<br>Trending</a><a href="/upload">➕<br>Upload</a><a href="/profile">👤<br>Profile</a><a href="/settings">⚙️<br>Settings</a></div></body></html>
 """
 
 @app.route("/")
