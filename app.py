@@ -187,7 +187,7 @@ def settings():
     return open("new_settings.html").read().replace("__CURRENT__", current).replace("__MSG__", msg)
 
 
-@app.route("/delete_video/<filename>")
+@app.route("/delete_video/<filename>", methods=["POST"])
 def delete_video(filename):
     u=session.get('user')
     if not u: return redirect(url_for('login'))
@@ -209,7 +209,7 @@ def profile():
     vids=c.execute("SELECT * FROM videos WHERE uploader=? ORDER BY rowid DESC", (u,)).fetchall()
     cards=''
     for v in vids:
-        cards+=f'<div class="card"><b>{v[1]}</b><p>{v[2]} • {v[5] if len(v)>5 else ""} views</p><a href="/watch/{v[0]}">Watch ▶️ </a> | <a href="/delete_video/{v[0]}">Delete</a></div>'
+        cards+=f'<div class="card"><b>{v[1]}</b><p>{v[2]} • {v[5] if len(v)>5 else ""} views</p><a href="/watch/{v[0]}">Watch ▶️ </a> | <form method="POST" action="/delete_video/{v[0]}" style="display:inline"><button type="submit">Delete</button></form></div>'
     if not cards: cards='<div class="empty">No videos yet. Upload your first one!</div>'
     return open("new_profile.html").read().replace("__USER__", u).replace("__FIRST__", u[0].upper()).replace("__CARDS__", cards)
 
@@ -263,13 +263,13 @@ def admin():
     for v in videos:
         try:
             vid = v[0]; title = v[2] if len(v)>2 else "Video"; user = v[1] if len(v)>1 else ""
-            html += f"<p>🎬 {title} by @{user} - <a href='/admin/delete_video/{vid}' onclick=\"return confirm('Delete video?')\">🗑 Delete</a> | <a href='/watch/{vid}'>Watch</a></p>"
+        html += f"<p>🎬 {title} by @{user} - <form method=\"POST\" action=\"/admin/delete_video/{vid}\" style=\"display:inline\" onsubmit=\"return confirm('Delete video?')\"><button type=\"submit\">🗑️ Delete</button></form> | <a href=\"/watch/{vid}\">Watch</a></p>"
         except:
             pass
     html += "<br><a href='/'>Back Home</a></div>"
     return html
 
-@app.route("/admin/delete_video/<vid>")
+@app.route("/admin/delete_video/<vid>", methods=["POST"])
 def admin_delete_video(vid):
     if "user" not in session or session["user"] != "tucigamobi542-cell":
         return redirect("/")
