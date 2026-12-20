@@ -118,12 +118,23 @@ def upload():
     if "user" not in session:
         return "Login first!"
     if request.method=="GET":
-        return """<h2>Upload Video</h2>
+        return """<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{background:#0f0f0f;color:#fff;font-family:Arial;padding:20px;margin:0}
+a{color:#ff4444;text-decoration:none}
+.card{background:#1a1a1a;padding:20px;border-radius:14px;max-width:480px;margin:20px auto}
+h2{margin-top:0}
+input{width:100%;padding:13px;margin:8px 0;background:#222;color:#fff;border:1px solid #333;border-radius:10px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#ff0000;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold}
+.back{display:block;text-align:center;margin-top:14px}
+</style></head><body><div class="card">
+<h2>📤 Upload Video</h2>
 <form method="POST" enctype="multipart/form-data">
-<input name="title" placeholder="Title" required><br><br>
-<input type="file" name="video" accept="video/*" required><br><br>
+<input name="title" placeholder="Title" required>
+<input type="file" name="video" accept="video/*" required>
 <button type="submit">Upload</button>
-</form><br><a href='/'>Back</a>"""
+</form>
+<a class="back" href='/'>← Back</a>
+</div></body></html>"""
         return "Login first!"
     f = request.files["video"]
     title = request.form["title"]
@@ -237,36 +248,33 @@ def trending():
 
 @app.route("/admin")
 def admin():
-    if "user" not in session:
+    if "user" not in session or session["user"] != "ugadmin":
         return redirect("/login")
-    # Only you are admin - change this to your username
-    if session["user"] != "tucigamobi542-cell":
-        return "<h2>Access Denied ❌</h2><a href='/'>Back</a>"
-    c = db()
+    html = "<h2>Admin Panel</h2>"
+    html += "<h3>All Users</h3>"
     try:
-        videos = c.execute("SELECT * FROM videos ORDER BY rowid DESC LIMIT 50").fetchall()
-    except:
-        videos = []
-    try:
-        users = c.execute("SELECT username FROM users").fetchall()
+        conn = sqlite3.connect("users.db")
+        users = conn.execute("SELECT username FROM users").fetchall()
     except:
         users = []
-    html = "<h2 style='text-align:center;'>🛡️ Admin Panel</h2><div class='box' style='max-width:600px;margin:auto;'>"
-    html += f"<p>Total Videos: {len(videos)} | Total Users: {len(users)}</p><hr><h3>Users</h3>"
     for u in users:
-        try:
-            name = u[0]
-            html += f"<p>@{name} - <a href='/admin/delete_user/{name}' onclick=\"return confirm('Delete user?')\">🗑 Delete User</a></p>"
-        except:
-            pass
-    html += "<hr><h3>Recent Videos</h3>"
+        name = u[0]
+        html += "<p>@" + name + " - "
+        html += "<form method=POST action=/admin/delete_user/" + name + "><button>Delete User</button></form></p>"
+    html += "<h2>All Videos</h2>"
+    try:
+        conn = sqlite3.connect("users.db")
+        videos = conn.execute("SELECT filename,title,username FROM videos").fetchall()
+    except:
+        videos = []
     for v in videos:
-        try:
-            vid = v[0]; title = v[2] if len(v)>2 else "Video"; user = v[1] if len(v)>1 else ""
-        html += f"<p>🎬 {title} by @{user} - <form method=\"POST\" action=\"/admin/delete_video/{vid}\" style=\"display:inline\" onsubmit=\"return confirm('Delete video?')\"><button type=\"submit\">🗑️ Delete</button></form> | <a href=\"/watch/{vid}\">Watch</a></p>"
-        except:
-            pass
-    html += "<br><a href='/'>Back Home</a></div>"
+        vid = v[0]
+        title = v[1]
+        user = v[2]
+        html += "<p>" + title + " by @" + user + " - "
+        html += "<form method=POST action=/admin/delete_video/" + vid + "><button>Delete</button></form> "
+        html += "<a href=/watch/" + vid + ">Watch</a></p>"
+    html += "<br><a href=/>Back</a>"
     return html
 
 @app.route("/admin/delete_video/<vid>", methods=["POST"])
