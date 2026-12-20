@@ -250,8 +250,8 @@ def trending():
 def admin():
     if "user" not in session or session["user"] != "ugadmin":
         return redirect("/login")
-    html = "<h2>Admin Panel</h2>"
-    html += "<h3>All Users</h3>"
+    html = "<html><head><meta name=viewport content='width=device-width, initial-scale=1'><style>body{background:#0f0f0f;color:#fff;font-family:Arial;padding:15px;margin:0}a{color:#ff4444;text-decoration:none}.box{background:#1a1a1a;padding:15px;border-radius:12px;margin-bottom:12px}button{background:#ff2222;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold}form{display:inline}</style></head><body><div style='max-width:600px;margin:auto;'><h2 style='text-align:center;'>👑 Admin Panel</h2>"
+    html += "<h3>👥 All Users</h3>"
     try:
         conn = sqlite3.connect("users.db")
         users = conn.execute("SELECT username FROM users").fetchall()
@@ -260,8 +260,8 @@ def admin():
     for u in users:
         name = u[0]
         html += "<p>@" + name + " - "
-        html += "<form method=POST action=/admin/delete_user/" + name + "><button>Delete User</button></form></p>"
-    html += "<h2>All Videos</h2>"
+        html += "<div class=box><b>@" + name + "</b><br><br><form method=POST action=/admin/delete_user/" + name + "><button>🗑 Delete User</button></form></div>"
+    html += "<h3>🎬 All Videos</h3>"
     try:
         conn = sqlite3.connect("users.db")
         videos = conn.execute("SELECT filename,title,username FROM videos").fetchall()
@@ -272,9 +272,9 @@ def admin():
         title = v[1]
         user = v[2]
         html += "<p>" + title + " by @" + user + " - "
-        html += "<form method=POST action=/admin/delete_video/" + vid + "><button>Delete</button></form> "
+        html += "<form method=POST action=/admin/delete_video/" + vid + "><button>🗑 Delete</button></form> "
         html += "<a href=/watch/" + vid + ">Watch</a></p>"
-    html += "<br><a href=/>Back</a>"
+    html += "<br><br><a href=/>⬅ Back Home</a></div></body></html>"
     return html
 
 @app.route("/admin/delete_video/<vid>", methods=["POST"])
