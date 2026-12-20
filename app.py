@@ -48,7 +48,7 @@ window.onload = function(){ if(localStorage.getItem('dark')=='true') document.bo
 <button>Search</button> <a href="/">Clear</a>
 </form>
 {% if user %}
-<p>Welcome, {{user}}! <a href="/logout">Logout</a> | <a href="/settings"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending</a></a></p>
+<p>Welcome, {{user}}! <a href="/logout">Logout</a> | <a href="/settings"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></a></a></p>
 <form method="POST" action="/upload" enctype="multipart/form-data">
 <input type="text" name="title" placeholder="Video Title" required>
 <br><br>
@@ -220,7 +220,7 @@ def settings():
             else:
                 msg = "Wrong old password ❌"
     return f"""
-    <h2 style="text-align:center;"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending</a></h2>
+    <h2 style="text-align:center;"><button onclick='toggleDark()'>🌙 Dark</button> | ⚙️ Settings | <a href='/profile'>👤 Profile</a> | <a href='/trending'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></a></h2>
     <div class="box" style="max-width:400px;margin:auto;">
     <p>Logged in as: <b>@{current}</b></p>
     <p>{msg}</p>
@@ -278,7 +278,7 @@ def trending():
             videos = c.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 20").fetchall()
         except:
             videos = []
-    html = "<h2 style='text-align:center;'>🔥 Trending</h2><div style='max-width:600px;margin:auto;'>"
+    html = "<h2 style='text-align:center;'>🔥 Trending | <a href='/admin'>🛡️ Admin</a></h2><div style='max-width:600px;margin:auto;'>"
     for v in videos:
         try:
             vid = v[0]; title = v[2] if len(v)>2 else "Video"; user = v[1] if len(v)>1 else ""
@@ -287,6 +287,90 @@ def trending():
         html += f"<div class='box'><b>{title}</b><br>by @{user}<br><a href='/watch/{vid}'>▶ Watch</a></div><br>"
     html += "<a href='/'>Back Home</a></div>"
     return html
+
+
+
+@app.route("/admin")
+def admin():
+    if "user" not in session:
+        return redirect("/login")
+    # Only you are admin - change this to your username
+    if session["user"] != "tucigamobi542-cell":
+        return "<h2>Access Denied ❌</h2><a href='/'>Back</a>"
+    c = db()
+    try:
+        videos = c.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 50").fetchall()
+    except:
+        videos = []
+    try:
+        users = c.execute("SELECT username FROM users").fetchall()
+    except:
+        users = []
+    html = "<h2 style='text-align:center;'>🛡️ Admin Panel</h2><div class='box' style='max-width:600px;margin:auto;'>"
+    html += f"<p>Total Videos: {len(videos)} | Total Users: {len(users)}</p><hr><h3>Users</h3>"
+    for u in users:
+        try:
+            name = u[0]
+            html += f"<p>@{name} - <a href='/admin/delete_user/{name}' onclick=\"return confirm('Delete user?')\">🗑 Delete User</a></p>"
+        except:
+            pass
+    html += "<hr><h3>Recent Videos</h3>"
+    for v in videos:
+        try:
+            vid = v[0]; title = v[2] if len(v)>2 else "Video"; user = v[1] if len(v)>1 else ""
+            html += f"<p>🎬 {title} by @{user} - <a href='/admin/delete_video/{vid}' onclick=\"return confirm('Delete video?')\">🗑 Delete</a> | <a href='/watch/{vid}'>Watch</a></p>"
+        except:
+            pass
+    html += "<br><a href='/'>Back Home</a></div>"
+    return html
+
+@app.route("/admin/delete_video/<vid>")
+def admin_delete_video(vid):
+    if "user" not in session or session["user"] != "tucigamobi542-cell":
+        return redirect("/")
+    c = db()
+    try:
+        c.execute("DELETE FROM videos WHERE id=?", (vid,))
+        conn.commit()
+    except:
+        pass
+    return redirect("/admin")
+
+@app.route("/admin/delete_user/<name>")
+def admin_delete_user(name):
+    if "user" not in session or session["user"] != "tucigamobi542-cell":
+        return redirect("/")
+    if name == "tucigamobi542-cell":
+        return "Cannot delete yourself ❌ <a href='/admin'>Back</a>"
+    c = db()
+    try:
+        c.execute("DELETE FROM users WHERE username=?", (name,))
+        c.execute("DELETE FROM videos WHERE username=?", (name,))
+        conn.commit()
+    except:
+        pass
+    return redirect("/admin")
+
+@app.route("/upload_new", methods=["GET","POST"])
+def upload_new():
+    if "user" not in session:
+        return redirect("/login")
+    if request.method == "POST":
+        return redirect("/upload")
+    return """
+    <h2 style='text-align:center;'>📤 Upload Video - Phone Friendly</h2>
+    <div class='box' style='max-width:450px;margin:auto;'>
+    <p>Tip: Keep video under 50MB, vertical videos work best.</p>
+    <a href='/upload'><button style='width:100%;padding:12px;font-size:16px;'>Go To Upload Page ➡️</button></a>
+    <br><br>
+    <label>Category:</label><br>
+    <select style='width:100%;padding:10px;'>
+    <option>Music</option><option>Comedy</option><option>Sports</option><option>Gaming</option><option>News</option><option>Other</option>
+    </select>
+    <br><br>
+    <a href='/'>Back Home</a>
+    </div>
+    """
 
 
 app.run(host="0.0.0.0", port=8004)
