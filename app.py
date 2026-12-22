@@ -70,40 +70,60 @@ async function login(){
   document.getElementById('authMsg').textContent = error ? error.message : 'Logged in!';
   refreshUser(); if(!error) show('feed');
 async function loadVideos(){
-  const sEl = document.getElementById('search');
-  const q = sEl ? sEl.value.toLowerCase() : '';
-  const {data, error} = await sb.from('videos').select('*').order('created_at',{ascending:false}).limit(50);
-  if(error){ document.getElementById('feed').innerHTML = '<p>Error: '+error.message+'</p>'; return; }
-  const {data:{user}} = await sb.auth.getUser();
-  const {data:likes} = await sb.from('likes').select('video_id,user_id');
-  const {data:comments} = await sb.from('comments').select('*').order('created_at',{ascending:true}).limit(200);
-  let list = (data||[]).filter(v => !q || (v.title||'').toLowerCase().includes(q));
-  document.getElementById('feed').innerHTML = list.length ? list.map(v=>{
-    const vl=(likes||[]).filter(l=>l.video_id==v.id);
-    const vc=(comments||[]).filter(c=>c.video_id==v.id);
-    const liked = user && vl.some(l=>l.user_id==user.id);
-    const esc=(t)=>String(t||'').replace(/</g,'&lt;');
-    return `<div class="card"><video controls src="${v.video_url}"></video><h3>${esc(v.title||'Untitled')}</h3><p class="muted">${new Date(v.created_at).toLocaleString()}</p>
-    <div class="row"><button class="likeBtn ${liked?'liked':''}" onclick="toggleLike(${v.id},this)">❤️ ${vl.length} Like${vl.length==1?'':'s'}</button></div>
-    <div style="margin-top:10px"><b>Comments (${vc.length})</b><div>${vc.length?vc.map(c=>`<div class="comment"><b>${esc(c.user_id||'User').slice(0,8)}...</b><br>${esc(c.text)}<br><span class="muted">${new Date(c.created_at).toLocaleString()}</span></div>`).join(''):'<p class="muted">No comments yet. Be the first!</p>'}</div>
-    <div class="row" style="margin-top:8px"><input id="c-${v.id}" placeholder="Write a comment..."><button onclick="addComment(${v.id})">Post</button></div></div></div>`;
-  }).join('') : '<p class="muted">No videos yet. Be the first to upload.</p>';
+  try{
+    var feed = document.getElementById('feed');
+    if(feed) feed.innerHTML = '<p>Loading videos...</p>';
+    var sEl = document.getElementById('search');
+    var q = sEl ? sEl.value.toLowerCase() : '';
+    var res = await sb.from('videos').select('*').order('created_at',{ascending:false}).limit(50);
+    if(res.error){ if(feed) feed.innerHTML = '<p>Error: '+res.error.message+'</p>'; return; }
+    var data = res.data || [];
+    var list = [];
+    for(var i=0;i<data.length;i++){ var t=(data[i].title||'').toLowerCase(); if(!q || t.indexOf(q)!==-1) list.push(data[i]); }
+    if(!list.length){ if(feed) feed.innerHTML = '<p>No videos yet. Be the first to upload.</p>'; return; }
+    var html = '';
+    for(var j=0;j<list.length;j++){
+      var v = list[j];
+      html += '<div class="card"><video controls src="'+v.video_url+'"></video><h3>'+String(v.title||'Untitled').replace(/</g,'&lt;')+'</h3><p>'+new Date(v.created_at).toLocaleString()+'</p><div id="like-'+v.id+'">Loading likes...</div><div id="com-'+v.id+'">Loading comments...</div></div>';
+    }
+    if(feed) feed.innerHTML = html;
+    for(var k=0;k<list.length;k++){ loadLikes(list[k].id); loadComments(list[k].id); }
+  }catch(e){ var f=document.getElementById('feed'); if(f) f.innerHTML='<p>JS Error: '+e.message+'</p>'; }
 }
-async function toggleLike(videoId, btn){
-  const {data:{user}} = await sb.auth.getUser();
-  if(!user){ alert('Please login first to like.'); show('auth'); return; }
-  if(btn.classList.contains('liked')){ await sb.from('likes').delete().eq('video_id',videoId).eq('user_id',user.id); }
-  else { const {error}=await sb.from('likes').insert([{video_id:videoId,user_id:user.id}]); if(error){ alert(error.message); return; } }
-  loadVideos();
+async function loadLikes(vid){
+  var r = await sb.from('likes').select('*').eq('video_id',vid);
+  var el = document.getElementById('like-'+vid);
+  if(!el) return;
+  var count = r.data ? r.data.length : 0;
+  el.innerHTML = '<button onclick="toggleLike('+vid+',this)">❤️ '+count+' Like</button>';
 }
-async function addComment(videoId){
-  const {data:{user}} = await sb.auth.getUser();
-  if(!user){ alert('Please login first to comment.'); show('auth'); return; }
-  const inp=document.getElementById('c-'+videoId); const text=inp.value.trim();
-  if(!text) return;
-  const {error}=await sb.from('comments').insert([{video_id:videoId,user_id:user.id,text}]);
-  if(error){ alert(error.message); return; }
-  loadVideos();
+async function toggleLike(vid,btn){
+  var u = await sb.auth.getUser();
+  if(!u.data.user){ alert('Please login first'); return; }
+  var uid = u.data.user.id;
+  var chk = await sb.from('likes').select('*').eq('video_id',vid).eq('user_id',uid);
+  if(chk.data && chk.data.length){ await sb.from('likes').delete().eq('video_id',vid).eq('user_id',uid); }
+  else { var ins = await sb.from('likes').insert([{video_id:vid,user_id:uid}]); if(ins.error){ alert(ins.error.message); return; } }
+  loadLikes(vid);
+}
+async function loadComments(vid){
+  var r = await sb.from('comments').select('*').eq('video_id',vid).order('created_at',{ascending:true});
+  var el = document.getElementById('com-'+vid);
+  if(!el) return;
+  var h = '<b>Comments</b><br>';
+  var cs = r.data || [];
+  for(var i=0;i<cs.length;i++){ h += '<div>'+String(cs[i].text||'').replace(/</g,'&lt;')+'</div>'; }
+  h += '<input id="c-'+vid+'" placeholder="Write a comment..."><button onclick="addComment('+vid+')">Post</button>';
+  el.innerHTML = h;
+}
+async function addComment(vid){
+  var u = await sb.auth.getUser();
+  if(!u.data.user){ alert('Please login first'); return; }
+  var inp = document.getElementById('c-'+vid);
+  var text = inp.value.trim(); if(!text) return;
+  var ins = await sb.from('comments').insert([{video_id:vid,user_id:u.data.user.id,text:text}]);
+  if(ins.error){ alert(ins.error.message); return; }
+  loadComments(vid);
 }
 async function upload(){
   const {data:{user}} = await sb.auth.getUser();
