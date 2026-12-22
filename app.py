@@ -70,7 +70,8 @@ async function login(){
   document.getElementById('authMsg').textContent = error ? error.message : 'Logged in!';
   refreshUser(); if(!error) show('feed');
 async function loadVideos(){
-  const q = document.getElementById('search').value.toLowerCase();
+  const sEl = document.getElementById('search');
+  const q = sEl ? sEl.value.toLowerCase() : '';
   const {data, error} = await sb.from('videos').select('*').order('created_at',{ascending:false}).limit(50);
   if(error){ document.getElementById('feedMsg').textContent = 'Videos table error: '+error.message; return; }
   const {data:{user}} = await sb.auth.getUser();
