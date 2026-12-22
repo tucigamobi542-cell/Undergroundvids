@@ -28,7 +28,7 @@ video{width:100%;border-radius:10px;background:#000}
 <div class="tabs"><button id="tabFeed" class="active" onclick="show('feed')">Feed</button><button id="tabUpload" onclick="show('upload')">Upload</button><button id="tabAuth" onclick="show('auth')">Login / Signup</button></div>
 
 <div id="feedView">
-<input id="search" placeholder="Search videos..." oninput="loadVideos()">
+   <input id="search" oninput="loadVideos()" placeholder="Search videos...">
 <div id="feed"></div><p id="feedMsg" class="muted"></p>
 </div>
 
