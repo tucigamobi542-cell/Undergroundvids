@@ -3,7 +3,7 @@ import os
 
 app = Flask(__name__)
 
-SUPABASE_URL = "https://divnfxtvwnsszrypzxy p.supabase.co"
+SUPABASE_URL = "https://divnfxtvwnsszrypzxyp.supabase.co"
 SUPABASE_KEY = "sb_publishable_IemBfmzX0uBJ15sMtykvTg_b4nd7di4"
 
 HTML = r"""<!DOCTYPE html>
