@@ -69,14 +69,40 @@ async function login(){
   const {error} = await sb.auth.signInWithPassword({email:email.value, password:password.value});
   document.getElementById('authMsg').textContent = error ? error.message : 'Logged in!';
   refreshUser(); if(!error) show('feed');
-}
 async function loadVideos(){
   const q = document.getElementById('search').value.toLowerCase();
-  let query = sb.from('videos').select('*').order('created_at',{ascending:false}).limit(50);
-  const {data, error} = await query;
-  if(error){ document.getElementById('feedMsg').textContent = 'Videos table error: '+error.message+' — create table videos (title text, video_url text, created_at timestamptz default now()) and enable RLS read for anon.'; return; }
+  const {data, error} = await sb.from('videos').select('*').order('created_at',{ascending:false}).limit(50);
+  if(error){ document.getElementById('feedMsg').textContent = 'Videos table error: '+error.message; return; }
+  const {data:{user}} = await sb.auth.getUser();
+  const {data:likes} = await sb.from('likes').select('video_id,user_id');
+  const {data:comments} = await sb.from('comments').select('*').order('created_at',{ascending:true}).limit(200);
   let list = (data||[]).filter(v => !q || (v.title||'').toLowerCase().includes(q));
-  document.getElementById('feed').innerHTML = list.length ? list.map(v=>`<div class="card"><video controls src="${v.video_url}"></video><h3>${(v.title||'Untitled').replace(/</g,'&lt;')}</h3><p class="muted">${new Date(v.created_at).toLocaleString()}</p></div>`).join('') : '<p class="muted">No videos yet. Be the first to upload.</p>';
+  document.getElementById('feed').innerHTML = list.length ? list.map(v=>{
+    const vl=(likes||[]).filter(l=>l.video_id==v.id);
+    const vc=(comments||[]).filter(c=>c.video_id==v.id);
+    const liked = user && vl.some(l=>l.user_id==user.id);
+    const esc=(t)=>String(t||'').replace(/</g,'&lt;');
+    return `<div class="card"><video controls src="${v.video_url}"></video><h3>${esc(v.title||'Untitled')}</h3><p class="muted">${new Date(v.created_at).toLocaleString()}</p>
+    <div class="row"><button class="likeBtn ${liked?'liked':''}" onclick="toggleLike(${v.id},this)">❤️ ${vl.length} Like${vl.length==1?'':'s'}</button></div>
+    <div style="margin-top:10px"><b>Comments (${vc.length})</b><div>${vc.length?vc.map(c=>`<div class="comment"><b>${esc(c.user_id||'User').slice(0,8)}...</b><br>${esc(c.text)}<br><span class="muted">${new Date(c.created_at).toLocaleString()}</span></div>`).join(''):'<p class="muted">No comments yet. Be the first!</p>'}</div>
+    <div class="row" style="margin-top:8px"><input id="c-${v.id}" placeholder="Write a comment..."><button onclick="addComment(${v.id})">Post</button></div></div></div>`;
+  }).join('') : '<p class="muted">No videos yet. Be the first to upload.</p>';
+}
+async function toggleLike(videoId, btn){
+  const {data:{user}} = await sb.auth.getUser();
+  if(!user){ alert('Please login first to like.'); show('auth'); return; }
+  if(btn.classList.contains('liked')){ await sb.from('likes').delete().eq('video_id',videoId).eq('user_id',user.id); }
+  else { const {error}=await sb.from('likes').insert([{video_id:videoId,user_id:user.id}]); if(error){ alert(error.message); return; } }
+  loadVideos();
+}
+async function addComment(videoId){
+  const {data:{user}} = await sb.auth.getUser();
+  if(!user){ alert('Please login first to comment.'); show('auth'); return; }
+  const inp=document.getElementById('c-'+videoId); const text=inp.value.trim();
+  if(!text) return;
+  const {error}=await sb.from('comments').insert([{video_id:videoId,user_id:user.id,text}]);
+  if(error){ alert(error.message); return; }
+  loadVideos();
 }
 async function upload(){
   const {data:{user}} = await sb.auth.getUser();
