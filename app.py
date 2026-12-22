@@ -73,7 +73,7 @@ async function loadVideos(){
   const sEl = document.getElementById('search');
   const q = sEl ? sEl.value.toLowerCase() : '';
   const {data, error} = await sb.from('videos').select('*').order('created_at',{ascending:false}).limit(50);
-  if(error){ document.getElementById('feedMsg').textContent = 'Videos table error: '+error.message; return; }
+  if(error){ document.getElementById('feed').innerHTML = '<p>Error: '+error.message+'</p>'; return; }
   const {data:{user}} = await sb.auth.getUser();
   const {data:likes} = await sb.from('likes').select('video_id,user_id');
   const {data:comments} = await sb.from('comments').select('*').order('created_at',{ascending:true}).limit(200);
